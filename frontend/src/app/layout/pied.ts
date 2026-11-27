@@ -31,7 +31,12 @@ import { VehiculeService } from '../core/vehicule.service';
         @if (stock.modeDemo()) {
           <div class="demo-note">Mode démonstration : l'API n'a pas répondu, les véhicules affichés sont des exemples.</div>
         }
-        <div>Prix TTC en euros, hors frais d'immatriculation (carte grise). · Mentions légales · Politique de confidentialité</div>
+        <div>Prix TTC en euros, hors frais d'immatriculation (carte grise). · <a routerLink="/mentions-legales">Mentions légales et crédits</a></div>
+        <div class="avert">
+          Projet de démonstration non commercial : garage, annonces et avis fictifs. Les noms et logos de marques appartiennent
+          à leurs propriétaires et servent seulement à identifier les véhicules, sans aucune affiliation.
+          Photos : Wikimedia Commons, CC BY-SA 4.0 (<a routerLink="/mentions-legales">auteurs et licences</a>).
+        </div>
       </div>
     </footer>
   `,
@@ -43,6 +48,7 @@ import { VehiculeService } from '../core/vehicule.service';
     ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
     a { color: var(--fg); }
     .legal { display: grid; gap: 8px; padding-block: 16px 28px; border-top: 1px solid var(--line); font-size: .85rem; }
+    .avert { font-size: .8rem; line-height: 1.5; }
     @media (max-width: 760px) { .cols { grid-template-columns: 1fr; } }
   `,
 })

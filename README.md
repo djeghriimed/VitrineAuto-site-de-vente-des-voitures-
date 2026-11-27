@@ -110,6 +110,14 @@ La documentation détaillée de l'API (toutes les routes, paramètres et répons
 - **Frontend** : `npm run build` produit des fichiers statiques dans `frontend/dist/frontend/browser/`.
 - **Backend** : faire pointer le domaine (ou `/api`) sur `backend/public/` (Apache + `.htaccess` fourni), passer en MySQL et en `APP_ENV=prod` dans `backend/.env`, et changer les comptes. Détails dans `backend/README.md`.
 
-## Remarques
+## Crédits et avertissement
 
-Le garage « Vitrine Auto », son adresse, son téléphone et les personnes des demandes d'exemple sont **fictifs**. Les logos de marques viennent de Simple Icons (CC0) et restent des marques déposées de leurs constructeurs.
+Projet de **portfolio, non commercial**. Le garage « Vitrine Auto », son adresse, son téléphone, les annonces, les avis clients et les personnes des données d'exemple sont **fictifs**.
+
+Les noms et logos de marques automobiles sont des **marques déposées appartenant à leurs propriétaires respectifs**. Ils servent uniquement à identifier les véhicules présentés ; ce projet n'est ni affilié, ni sponsorisé, ni approuvé par ces constructeurs. Les fichiers SVG des logos viennent de [Simple Icons](https://simpleicons.org) (CC0 1.0).
+
+Les photos de véhicules viennent de Wikimedia Commons, sous licence [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.fr), et ont été recadrées. Auteur et lien de chaque photo : [`CREDITS.md`](CREDITS.md), et sur le site, page **Mentions légales et crédits** (`/mentions-legales`).
+
+Un titulaire de droits qui souhaite le retrait d'un contenu peut ouvrir une *issue* : il sera retiré rapidement.
+
+*Ces informations ne constituent pas un avis juridique.*

@@ -9,6 +9,7 @@ export const routes: Routes = [
   { path: 'catalogue', title: T('Nos véhicules'), loadComponent: () => import('./pages/catalogue/catalogue').then((m) => m.Catalogue) },
   { path: 'vehicule/:id', title: T('Véhicule'), loadComponent: () => import('./pages/vehicule/fiche').then((m) => m.Fiche) },
   { path: 'contact', title: T('Contact et essai'), loadComponent: () => import('./pages/contact/contact').then((m) => m.Contact) },
+  { path: 'mentions-legales', title: T('Mentions légales et crédits'), loadComponent: () => import('./pages/mentions/mentions').then((m) => m.Mentions) },
 
   // ----- Espace client -----
   { path: 'compte/connexion', title: T('Connexion'), loadComponent: () => import('./pages/compte/connexion').then((m) => m.Connexion) },
