@@ -1,0 +1,7 @@
+# Apache : toutes les requêtes qui ne sont pas des fichiers existants vont vers index.php
+RewriteEngine On
+# Transmettre l'en-tête Authorization (jeton Bearer) à PHP
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.php [QSA,L]

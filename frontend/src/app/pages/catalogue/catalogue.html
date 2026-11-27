@@ -1,0 +1,136 @@
+<div class="wrap cat">
+  <div class="cat-top">
+    <div>
+      <h1 class="page-title">
+        @switch (f().etat) { @case ('neuf') { Véhicules neufs } @case ('occasion') { Véhicules d'occasion } @default { Nos véhicules } }
+      </h1>
+      <div class="num muted" aria-live="polite">
+        @if (!stock.chargement()) {
+          {{ resultats().length }} {{ resultats().length > 1 ? 'véhicules disponibles' : 'véhicule disponible' }}
+        }
+      </div>
+    </div>
+    <div class="tools">
+      <button type="button" class="btn btn-ghost toggle" (click)="filtresOuverts.set(!filtresOuverts())" [attr.aria-expanded]="filtresOuverts()" aria-controls="filtres">
+        Filtres @if (nbActifs()) { <span class="pill">{{ nbActifs() }}</span> }
+      </button>
+      <div class="sort">
+        <label class="lbl" for="f-tri">Trier</label>
+        <select id="f-tri" [value]="f().tri" (change)="maj({ tri: $any($event.target).value === 'recent' ? '' : $any($event.target).value })">
+          <option value="recent">Plus récents</option>
+          <option value="prix-asc">Prix croissant</option>
+          <option value="prix-desc">Prix décroissant</option>
+          <option value="km-asc">Kilométrage croissant</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="layout">
+    <aside class="filters" id="filtres" aria-label="Filtres" [class.open]="filtresOuverts()">
+      <div class="fh">
+        <h2>Filtrer</h2>
+        @if (nbActifs()) { <button type="button" class="link-btn" (click)="reinitialiser()">Tout effacer</button> }
+      </div>
+
+      <div class="field">
+        <label for="f-q">Recherche</label>
+        <input type="search" id="f-q" placeholder="Modèle, version…" [value]="f().q" (change)="maj({ q: $any($event.target).value })" />
+      </div>
+
+      <div class="field">
+        <span class="lbl" id="l-etat">État</span>
+        <div class="seg" role="group" aria-labelledby="l-etat">
+          <button type="button" [attr.aria-pressed]="f().etat === 'tous'" (click)="maj({ etat: '' })">Tous</button>
+          <button type="button" [attr.aria-pressed]="f().etat === 'neuf'" (click)="maj({ etat: 'neuf' })">Neuf</button>
+          <button type="button" [attr.aria-pressed]="f().etat === 'occasion'" (click)="maj({ etat: 'occasion' })">Occasion</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="f-marque">Marque</label>
+        <select id="f-marque" [value]="f().marque" (change)="maj({ marque: $any($event.target).value })">
+          <option value="">Toutes les marques</option>
+          @for (m of stock.marques(); track m) { <option [value]="m" [selected]="m === f().marque">{{ m }}</option> }
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="f-prix">Prix maximum</label>
+        <input type="range" id="f-prix" [min]="5000" [max]="plafondPrix()" step="1000"
+          [value]="f().prixMax ?? plafondPrix()"
+          (change)="maj({ prix_max: +$any($event.target).value >= plafondPrix() ? '' : $any($event.target).value })" />
+        <span class="num val">{{ f().prixMax == null ? 'Sans limite' : "Jusqu'à " + (f().prixMax | eur) }}</span>
+      </div>
+
+      <div class="field">
+        <label for="f-km">Kilométrage maximum</label>
+        <input type="range" id="f-km" min="0" [max]="plafondKm()" step="5000"
+          [value]="f().kmMax ?? plafondKm()"
+          (change)="maj({ km_max: +$any($event.target).value >= plafondKm() ? '' : $any($event.target).value })" />
+        <span class="num val">{{ f().kmMax == null ? 'Sans limite' : "Jusqu'à " + (f().kmMax | km) }}</span>
+      </div>
+
+      <fieldset class="field">
+        <legend class="lbl">Énergie</legend>
+        <div class="checks">
+          @for (e of stock.energies(); track e) {
+            <label><input type="checkbox" [checked]="f().energies.includes(e)" (change)="basculerEnergie(e, $any($event.target).checked)" /> {{ e }}</label>
+          }
+        </div>
+      </fieldset>
+
+      <div class="row2">
+        <div class="field">
+          <label for="f-boite">Boîte</label>
+          <select id="f-boite" [value]="f().boite" (change)="maj({ boite: $any($event.target).value })">
+            <option value="">Toutes</option>
+            <option value="Manuelle" [selected]="f().boite === 'Manuelle'">Manuelle</option>
+            <option value="Automatique" [selected]="f().boite === 'Automatique'">Automatique</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="f-annee">Année min.</label>
+          <select id="f-annee" (change)="maj({ annee_min: $any($event.target).value })">
+            <option value="">Toutes</option>
+            @for (a of annees(); track a) { <option [value]="a" [selected]="a === f().anneeMin">{{ a }}</option> }
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="f-forme">Carrosserie</label>
+        <select id="f-forme" (change)="maj({ forme: $any($event.target).value })">
+          <option value="">Toutes</option>
+          @for (x of stock.formes(); track x) { <option [value]="x" [selected]="x === f().forme">{{ libelleForme(x) }}</option> }
+        </select>
+      </div>
+
+      <button type="button" class="btn btn-primary mobile-only" (click)="filtresOuverts.set(false)">
+        Voir {{ resultats().length }} résultat{{ resultats().length > 1 ? 's' : '' }}
+      </button>
+    </aside>
+
+    <div class="results">
+      @if (stock.chargement()) {
+        <div class="grid">@for (i of [1, 2, 3, 4, 5, 6]; track i) { <div class="skeleton"></div> }</div>
+      } @else if (!resultats().length) {
+        <div class="empty">
+          Aucun véhicule ne correspond à ces critères.<br />
+          <button type="button" class="link-btn" (click)="reinitialiser()">Réinitialiser les filtres</button>
+        </div>
+      } @else {
+        <div class="grid">
+          @for (v of visibles(); track v.id) { <app-vehicule-carte [vehicule]="v" /> }
+        </div>
+        @if (pages() > 1) {
+          <nav class="pager" aria-label="Pagination">
+            <button type="button" class="btn btn-ghost btn-sm" [disabled]="page() === 1" (click)="allerPage(page() - 1)">Précédent</button>
+            <span class="num">Page {{ page() }} sur {{ pages() }}</span>
+            <button type="button" class="btn btn-ghost btn-sm" [disabled]="page() === pages()" (click)="allerPage(page() + 1)">Suivant</button>
+          </nav>
+        }
+      }
+    </div>
+  </div>
+</div>

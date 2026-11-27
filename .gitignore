@@ -1,0 +1,35 @@
+# Secrets et configuration locale (garder seulement les .env.example)
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Dépendances
+node_modules/
+vendor/
+
+# Base de données locale et fichiers envoyés
+*.sqlite
+*.sqlite3
+*.db
+backend/data/
+backend/public/uploads/*
+!backend/public/uploads/.htaccess
+
+# Build et caches Angular
+frontend/dist/
+frontend/.angular/
+frontend/out-tsc/
+coverage/
+
+# Journaux
+*.log
+
+# Systèmes et éditeurs
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+*.swp

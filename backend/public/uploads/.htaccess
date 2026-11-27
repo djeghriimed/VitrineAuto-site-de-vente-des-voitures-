@@ -1,0 +1,5 @@
+# Les fichiers envoyés ne sont jamais exécutés comme du PHP
+php_flag engine off
+<FilesMatch "\.(?!(jpe?g|png|webp)$)[^.]+$">
+    Require all denied
+</FilesMatch>

@@ -1,0 +1,123 @@
+@if (stock.chargement()) {
+  <div class="wrap" style="padding-block: 48px"><p class="muted">Chargement du véhicule…</p></div>
+} @else if (v(); as v) {
+  <div class="wrap">
+    <nav class="crumb" aria-label="Fil d'Ariane">
+      <a routerLink="/catalogue">Nos véhicules</a> ›
+      <a routerLink="/catalogue" [queryParams]="{ etat: v.etat }">{{ v.etat === 'neuf' ? 'Neuf' : 'Occasion' }}</a> ›
+      {{ titre(v) }}
+    </nav>
+
+    <div class="fiche">
+      <div class="main">
+        <div class="gallery">
+          <div class="pic">
+            @if (v.photos.length) {
+              <img [src]="v.photos[photo()]" [alt]="titre(v) + ', photo ' + (photo() + 1) + ' sur ' + v.photos.length" />
+              @if (v.photos.length > 1) {
+                <button type="button" class="nav prev" (click)="photoSuiv(-1)" aria-label="Photo précédente">‹</button>
+                <button type="button" class="nav next" (click)="photoSuiv(1)" aria-label="Photo suivante">›</button>
+                <span class="count num">{{ photo() + 1 }} / {{ v.photos.length }}</span>
+              }
+            } @else {
+              <app-voiture-illustration [forme]="v.forme" [couleur]="v.couleur" [libelle]="titre(v)" />
+            }
+            <span class="badge" [class.neuf]="v.etat === 'neuf'" [class.occ]="v.etat !== 'neuf'">{{ v.etat === 'neuf' ? 'Neuf' : 'Occasion' }}</span>
+          </div>
+          @if (v.photos.length > 1) {
+            <div class="thumbs">
+              @for (p of v.photos; track $index) {
+                <button type="button" [attr.aria-current]="$index === photo()" (click)="photo.set($index)" [attr.aria-label]="'Voir la photo ' + ($index + 1)">
+                  <img [src]="p" alt="" loading="lazy" />
+                </button>
+              }
+            </div>
+          }
+        </div>
+
+        <dl class="facts num">
+          <div><dt>{{ v.etat === 'neuf' ? 'Millésime' : 'Année' }}</dt><dd>{{ v.annee }}</dd></div>
+          <div><dt>Kilométrage</dt><dd>{{ v.km | km }}</dd></div>
+          <div><dt>Énergie</dt><dd>{{ v.energie }}</dd></div>
+          <div><dt>Boîte</dt><dd>{{ v.boite }}</dd></div>
+        </dl>
+
+        @if (v.description) {
+          <h2>Description</h2>
+          <p>{{ v.description }}</p>
+        }
+
+        <h2>Caractéristiques</h2>
+        <table class="specs num">
+          <tr><th>{{ v.etat === 'neuf' ? 'Millésime' : 'Mise en circulation' }}</th><td>{{ v.annee }}</td></tr>
+          <tr><th>Kilométrage</th><td>{{ v.km | km }}</td></tr>
+          <tr><th>Énergie</th><td>{{ v.energie }}</td></tr>
+          <tr><th>Boîte de vitesses</th><td>{{ v.boite }}</td></tr>
+          @if (v.puissance_ch) { <tr><th>Puissance</th><td>{{ v.puissance_ch }} ch</td></tr> }
+          @if (v.cv) { <tr><th>Puissance fiscale</th><td>{{ v.cv }} CV</td></tr> }
+          @if (v.critair != null) {
+            <tr><th>Vignette Crit'Air</th><td>
+              <span class="critair" [style.background]="critairCol[v.critair] ?? '#888'">{{ v.critair === 0 ? 'É' : v.critair }}</span>
+              {{ v.critair === 0 ? 'Électrique (vignette verte)' : "Crit'Air " + v.critair }}
+            </td></tr>
+          }
+          @if (v.portes || v.places) { <tr><th>Portes / places</th><td>{{ v.portes }} portes, {{ v.places }} places</td></tr> }
+          @if (v.couleur && !v.couleur.startsWith('#')) { <tr><th>Couleur</th><td>{{ v.couleur }}</td></tr> }
+          <tr><th>Garantie</th><td>{{ garantie(v.garantie) }} {{ v.etat === 'neuf' ? 'constructeur' : '' }}</td></tr>
+          @if (v.etat === 'occasion') { <tr><th>Historique</th><td>Carnet d'entretien à jour, rapport Histovec disponible</td></tr> }
+        </table>
+
+        @if (v.equipements.length) {
+          <h2>Équipements</h2>
+          <ul class="equip">@for (e of v.equipements; track e) { <li>{{ e }}</li> }</ul>
+        }
+      </div>
+
+      <aside class="buy">
+        <div>
+          <h1>{{ titre(v) }}</h1>
+          <div class="muted">{{ v.version }}</div>
+        </div>
+        <div class="price num">{{ v.prix | eur }} <small>TTC</small></div>
+
+        @if (credit(); as c) {
+          <div class="mens num">
+            <div class="calc">
+              <label for="c-apport" class="lbl">Apport</label>
+              <input id="c-apport" type="number" min="0" [max]="v.prix" step="500" [value]="apport()" (input)="apport.set(+$any($event.target).value || 0)" />
+              <label for="c-duree" class="lbl">Durée</label>
+              <select id="c-duree" (change)="duree.set(+$any($event.target).value)">
+                @for (d of [24, 36, 48, 60, 72, 84]; track d) { <option [value]="d" [selected]="d === duree()">{{ d }} mois</option> }
+              </select>
+            </div>
+            <p class="m">À partir de <strong>{{ c.mensuel | eur }} / mois</strong></p>
+            <span class="legal">Exemple indicatif : {{ c.capital | eur }} empruntés sur {{ duree() }} mois, TAEG fixe {{ (site.credit.taeg * 100).toLocaleString('fr-FR') }} %, montant total dû {{ c.total | eur }}. Sous réserve d'acceptation du dossier. Un crédit vous engage et doit être remboursé. Vérifiez vos capacités de remboursement avant de vous engager.</span>
+          </div>
+        }
+
+        <a class="btn btn-primary" routerLink="/contact" [queryParams]="{ type: 'essai', vehicule: v.id }">Réserver un essai</a>
+        <a class="btn btn-ghost" routerLink="/contact" [queryParams]="{ type: 'info', vehicule: v.id }">Poser une question</a>
+        <div class="actions">
+          <button type="button" class="btn btn-ghost btn-sm" [attr.aria-pressed]="favoris.ids().has(v.id)" (click)="favoris.basculer(v.id)">
+            {{ favoris.ids().has(v.id) ? '♥ Dans mes favoris' : '♡ Ajouter aux favoris' }}
+          </button>
+          <button type="button" class="btn btn-ghost btn-sm" (click)="partager()">Partager</button>
+        </div>
+        <a class="tel num" [href]="'tel:' + site.telephoneLien">Appeler le garage : {{ site.telephone }}</a>
+        <div class="muted small">Reprise possible de votre véhicule actuel. Prix hors frais de carte grise.</div>
+      </aside>
+    </div>
+
+    @if (similaires().length) {
+      <section class="block" style="padding-top: 0">
+        <div class="sec-head"><h2>Véhicules similaires</h2></div>
+        <div class="grid">@for (s of similaires(); track s.id) { <app-vehicule-carte [vehicule]="s" /> }</div>
+      </section>
+    }
+  </div>
+} @else {
+  <div class="wrap" style="padding-block: 48px">
+    <h1 class="page-title">Véhicule introuvable</h1>
+    <p>Il a peut-être déjà été vendu. <a routerLink="/catalogue">Voir les véhicules disponibles</a></p>
+  </div>
+}

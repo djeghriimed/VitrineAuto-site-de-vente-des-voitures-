@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vitrine Auto</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/* Layout : bandeau d'en-tête collant, vues routées par #ancre, grille catalogue filtres + cartes */
+:root {
+  --bg: #f5f6f8;
+  --surface: #ffffff;
+  --fg: #16202e;
+  --muted: #5b6676;
+  --line: #dde1e8;
+  --plate: #1d3f9e;          /* bleu bande d'immatriculation */
+  --plate-fg: #ffffff;
+  --accent: #f2b705;         /* jaune signalétique */
+  --accent-fg: #16202e;
+  --ok: #17804a;
+  --chip: #e8ecf5;
+  --font-display: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+  --font-body: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --r: 10px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f141c; --surface: #18202b; --fg: #e8edf4; --muted: #9aa6b6; --line: #2a3442;
+  --plate: #4f74e0; --plate-fg: #ffffff; --accent: #f5c330; --accent-fg: #111; --ok: #4cc485; --chip: #222c3a;
+  color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0f141c; --surface: #18202b; --fg: #e8edf4; --muted: #9aa6b6; --line: #2a3442;
+  --plate: #4f74e0; --plate-fg: #ffffff; --accent: #f5c330; --accent-fg: #111; --ok: #4cc485; --chip: #222c3a;
+  color-scheme: dark; }
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 var(--font-body); }
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.1; text-wrap: balance; margin: 0; }
+a { color: inherit; }
+img, svg { max-width: 100%; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.num { font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* En-tête */
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
+header.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line); }
+header.top .wrap { display: flex; align-items: center; gap: 24px; padding-block: 12px; flex-wrap: wrap; }
+.logo { display: flex; align-items: stretch; text-decoration: none; font-family: var(--font-display); font-weight: 700; font-size: 1.35rem; letter-spacing: .04em; border: 2px solid var(--fg); border-radius: 6px; overflow: hidden; }
+.logo .f { background: var(--plate); color: var(--plate-fg); padding: 2px 6px; font-size: .8rem; display: grid; place-items: center; }
+.logo .n { padding: 2px 10px; text-transform: uppercase; }
+nav.main { display: flex; gap: 4px; flex-wrap: wrap; }
+nav.main a { text-decoration: none; padding: 6px 12px; border-radius: 6px; font-weight: 500; }
+nav.main a[aria-current="page"] { background: var(--chip); }
+nav.main a:hover { background: var(--chip); }
+.tel { margin-left: auto; font-weight: 600; white-space: nowrap; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font: 600 1rem var(--font-body); padding: 11px 20px; border-radius: 8px; border: 2px solid transparent; cursor: pointer; text-decoration: none; }
+.btn-primary { background: var(--accent); color: var(--accent-fg); }
+.btn-primary:hover { filter: brightness(1.05); }
+.btn-ghost { background: transparent; border-color: var(--line); color: var(--fg); }
+.btn-ghost:hover { border-color: var(--fg); }
+
+/* Accueil */
+.hero { background: var(--plate); color: var(--plate-fg); }
+.hero .wrap { padding-block: 56px 48px; display: grid; grid-template-columns: 1.1fr 1fr; gap: 40px; align-items: center; }
+.hero h1 { font-size: clamp(2.4rem, 5.5vw, 4rem); font-weight: 700; text-transform: uppercase; letter-spacing: .01em; }
+.hero p.lead { font-size: 1.15rem; max-width: 34em; opacity: .92; margin: 16px 0 0; }
+.quick { background: var(--surface); color: var(--fg); border-radius: var(--r); padding: 24px; display: grid; gap: 14px; box-shadow: 0 18px 40px rgba(0,0,0,.18); }
+.quick h2 { font-size: 1.5rem; }
+.field { display: grid; gap: 4px; min-width: 0; }
+.field label, .lbl { font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; }
+select, input[type=text], input[type=email], input[type=tel], input[type=date], textarea { font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; width: 100%; }
+textarea { min-height: 110px; resize: vertical; }
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { font: inherit; padding: 9px 4px; border: 0; background: var(--bg); color: var(--fg); cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); font-weight: 600; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+section.block { padding-block: 48px; }
+.sec-head { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
+.sec-head h2 { font-size: 2rem; text-transform: uppercase; }
+.atouts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+.atout h3 { font-size: 1.3rem; margin-bottom: 6px; }
+.atout p { margin: 0; color: var(--muted); }
+.atout .k { font-family: var(--font-display); font-size: 2.2rem; font-weight: 700; color: var(--plate); line-height: 1; margin-bottom: 8px; }
+
+/* Cartes véhicule */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; display: flex; flex-direction: column; text-decoration: none; transition: transform .15s, box-shadow .15s; }
+.card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(0,0,0,.08); }
+.card .pic { background: var(--chip); aspect-ratio: 16/10; display: grid; place-items: center; position: relative; }
+.card .pic svg { width: 88%; height: auto; }
+.badge { position: absolute; top: 10px; left: 10px; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; padding: 3px 8px; border-radius: 4px; }
+.badge.neuf { background: var(--accent); color: var(--accent-fg); }
+.badge.occ { background: var(--fg); color: var(--bg); }
+.card .body { padding: 14px 16px 16px; display: grid; gap: 8px; flex: 1; }
+.card h3 { font-size: 1.35rem; }
+.card .ver { color: var(--muted); font-size: .9rem; margin-top: -6px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { background: var(--chip); border-radius: 4px; padding: 2px 8px; font-size: .82rem; }
+.price { font-family: var(--font-display); font-size: 1.7rem; font-weight: 700; margin-top: auto; }
+.price small { font-family: var(--font-body); font-size: .8rem; font-weight: 500; color: var(--muted); }
+
+/* Catalogue */
+.cat { display: grid; grid-template-columns: 270px 1fr; gap: 28px; align-items: start; padding-block: 32px 56px; }
+.filters { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 20px; display: grid; gap: 18px; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 80px); }
+.filters h2 { font-size: 1.4rem; text-transform: uppercase; }
+.range-val { font-weight: 600; }
+input[type=range] { width: 100%; accent-color: var(--plate); }
+.checks { display: grid; gap: 6px; }
+.checks label { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+.checks input { accent-color: var(--plate); width: 18px; height: 18px; }
+.cat-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+.cat-top h1 { font-size: 2.2rem; text-transform: uppercase; }
+.cat-top .sort { display: flex; align-items: center; gap: 8px; }
+.cat-top .sort select { width: auto; }
+.empty { background: var(--surface); border: 1px dashed var(--line); border-radius: var(--r); padding: 32px; text-align: center; color: var(--muted); }
+.link-btn { background: none; border: 0; color: var(--plate); font: inherit; font-weight: 600; cursor: pointer; padding: 0; text-decoration: underline; }
+
+/* Fiche */
+.crumb { padding-block: 20px 0; color: var(--muted); font-size: .9rem; }
+.crumb a { color: var(--muted); }
+.fiche { display: grid; grid-template-columns: 1.4fr 1fr; gap: 32px; padding-block: 16px 56px; align-items: start; }
+.fiche .pic { background: var(--chip); border-radius: var(--r); aspect-ratio: 16/10; display: grid; place-items: center; position: relative; }
+.fiche .pic svg { width: 86%; height: auto; }
+.buy { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 24px; display: grid; gap: 14px; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 80px); }
+.buy h1 { font-size: 2.2rem; }
+.buy .price { font-size: 2.4rem; }
+.mens { background: var(--bg); border-radius: 8px; padding: 12px 14px; font-size: .92rem; }
+.mens strong { font-size: 1.1rem; }
+.mens .legal { display: block; color: var(--muted); font-size: .78rem; margin-top: 4px; }
+.specs { width: 100%; border-collapse: collapse; margin-top: 24px; }
+.specs th, .specs td { text-align: left; padding: 10px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.specs th { font-weight: 500; color: var(--muted); width: 45%; }
+.equip { columns: 2; padding-left: 18px; margin: 8px 0 0; }
+.equip li { break-inside: avoid; margin-bottom: 4px; }
+.fiche h2 { font-size: 1.5rem; text-transform: uppercase; margin-top: 28px; }
+.critair { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font-weight: 700; font-size: .85rem; color: #fff; vertical-align: middle; margin-right: 6px; }
+
+/* Contact */
+.contact { display: grid; grid-template-columns: 1.3fr 1fr; gap: 32px; padding-block: 32px 56px; align-items: start; }
+.contact h1 { font-size: 2.4rem; text-transform: uppercase; margin-bottom: 8px; }
+form.f { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 24px; display: grid; gap: 16px; }
+.consent { display: flex; gap: 10px; align-items: flex-start; font-size: .9rem; color: var(--muted); }
+.consent input { margin-top: 4px; accent-color: var(--plate); width: 18px; height: 18px; flex: none; }
+.err { color: #c0392b; font-size: .85rem; }
+.ok-box { border: 2px solid var(--ok); border-radius: var(--r); padding: 20px; background: var(--surface); }
+.ok-box h2 { color: var(--ok); font-size: 1.6rem; }
+.infos { display: grid; gap: 20px; }
+.infos .box { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 20px; }
+.infos h2 { font-size: 1.3rem; text-transform: uppercase; margin-bottom: 8px; }
+.hours { width: 100%; border-collapse: collapse; }
+.hours td { padding: 4px 0; }
+.hours td:last-child { text-align: right; }
+
+footer { border-top: 1px solid var(--line); background: var(--surface); color: var(--muted); font-size: .88rem; }
+footer .wrap { padding-block: 28px; display: grid; gap: 8px; }
+.demo-note { background: var(--chip); color: var(--fg); border-radius: 6px; padding: 8px 12px; }
+
+@media (max-width: 900px) {
+  .hero .wrap, .cat, .fiche, .contact { grid-template-columns: 1fr; }
+  .filters, .buy { position: static; }
+  .atouts { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 560px) {
+  .atouts, .row2 { grid-template-columns: 1fr; }
+  .equip { columns: 1; }
+  .tel { margin-left: 0; }
+  header.top .wrap { gap: 10px; }
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#accueil" aria-label="Vitrine Auto, accueil"><span class="f">F</span><span class="n">Vitrine Auto</span></a>
+    <nav class="main" aria-label="Navigation principale">
+      <a href="#accueil" data-nav="accueil">Accueil</a>
+      <a href="#catalogue" data-nav="catalogue">Nos véhicules</a>
+      <a href="#contact" data-nav="contact">Contact et essai</a>
+    </nav>
+    <span class="tel num">01 23 45 67 89</span>
+  </div>
+</header>
+
+<main>
+  <!-- ACCUEIL -->
+  <div id="view-accueil" data-view>
+    <section class="hero">
+      <div class="wrap">
+        <div>
+          <h1>Votre prochaine voiture, neuve ou d'occasion</h1>
+          <p class="lead">Des véhicules révisés, garantis et prêts à rouler. Essai gratuit sur rendez-vous, reprise de votre ancienne voiture et financement sur place.</p>
+        </div>
+        <form class="quick" id="quick" autocomplete="off">
+          <h2>Trouver un véhicule</h2>
+          <div class="field"><span class="lbl">État</span>
+            <div class="seg" role="group" aria-label="État du véhicule" id="q-etat">
+              <button type="button" data-v="tous" aria-pressed="true">Tous</button>
+              <button type="button" data-v="neuf" aria-pressed="false">Neuf</button>
+              <button type="button" data-v="occasion" aria-pressed="false">Occasion</button>
+            </div>
+          </div>
+          <div class="row2">
+            <div class="field"><label for="q-marque">Marque</label><select id="q-marque"></select></div>
+            <div class="field"><label for="q-energie">Énergie</label><select id="q-energie"></select></div>
+          </div>
+          <div class="field"><label for="q-budget">Budget maximum</label>
+            <select id="q-budget">
+              <option value="">Sans limite</option>
+              <option value="15000">15 000 €</option>
+              <option value="20000">20 000 €</option>
+              <option value="30000">30 000 €</option>
+              <option value="40000">40 000 €</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" type="submit" id="q-submit">Voir les véhicules</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="wrap">
+        <div class="sec-head"><h2>Arrivages récents</h2><a class="btn btn-ghost" href="#catalogue">Tout le catalogue</a></div>
+        <div class="grid" id="featured"></div>
+      </div>
+    </section>
+
+    <section class="block" style="padding-top:0">
+      <div class="wrap atouts">
+        <div class="atout"><div class="k">12 mois</div><h3>Garantie minimum</h3><p>Chaque occasion est garantie au moins 12 mois, pièces et main-d'œuvre.</p></div>
+        <div class="atout"><div class="k">110 pts</div><h3>Contrôle avant vente</h3><p>Révision complète et contrôle technique de moins de 6 mois pour les véhicules de plus de 4 ans.</p></div>
+        <div class="atout"><div class="k">48 h</div><h3>Reprise estimée</h3><p>Nous estimons votre véhicule actuel sous 48 h et la reprise est déduite du prix.</p></div>
+        <div class="atout"><div class="k">LOA · Crédit</div><h3>Financement</h3><p>Crédit classique ou location avec option d'achat, étudiés sur place avec vous.</p></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- CATALOGUE -->
+  <div id="view-catalogue" data-view hidden>
+    <div class="wrap cat">
+      <aside class="filters" aria-label="Filtres">
+        <h2>Filtrer</h2>
+        <div class="field"><span class="lbl">État</span>
+          <div class="seg" role="group" aria-label="État du véhicule" id="f-etat">
+            <button type="button" data-v="tous">Tous</button>
+            <button type="button" data-v="neuf">Neuf</button>
+            <button type="button" data-v="occasion">Occasion</button>
+          </div>
+        </div>
+        <div class="field"><label for="f-marque">Marque</label><select id="f-marque"></select></div>
+        <div class="field">
+          <label for="f-prix">Prix maximum</label>
+          <input type="range" id="f-prix" min="10000" max="50000" step="1000">
+          <span class="range-val num" id="f-prix-v"></span>
+        </div>
+        <div class="field">
+          <label for="f-km">Kilométrage maximum</label>
+          <input type="range" id="f-km" min="0" max="150000" step="5000">
+          <span class="range-val num" id="f-km-v"></span>
+        </div>
+        <div class="field"><span class="lbl">Énergie</span><div class="checks" id="f-energie"></div></div>
+        <button type="button" class="btn btn-ghost" id="f-reset">Réinitialiser les filtres</button>
+      </aside>
+      <div style="min-width:0">
+        <div class="cat-top">
+          <div>
+            <h1>Nos véhicules</h1>
+            <div class="num" id="f-count" aria-live="polite"></div>
+          </div>
+          <div class="sort"><label class="lbl" for="f-tri">Trier</label>
+            <select id="f-tri">
+              <option value="recent">Plus récents</option>
+              <option value="prix-asc">Prix croissant</option>
+              <option value="prix-desc">Prix décroissant</option>
+              <option value="km-asc">Kilométrage croissant</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid" id="results"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FICHE -->
+  <div id="view-vehicule" data-view hidden></div>
+
+  <!-- CONTACT -->
+  <div id="view-contact" data-view hidden>
+    <div class="wrap contact">
+      <div>
+        <h1>Contact et demande d'essai</h1>
+        <p style="color:var(--muted);margin:0 0 20px">Un conseiller vous rappelle sous 24 h ouvrées pour confirmer votre rendez-vous.</p>
+        <form class="f" id="contact-form" novalidate>
+          <div class="field"><span class="lbl">Votre demande</span>
+            <div class="seg" role="group" aria-label="Type de demande" id="c-type">
+              <button type="button" data-v="essai" aria-pressed="true">Essai</button>
+              <button type="button" data-v="info" aria-pressed="false">Renseignement</button>
+              <button type="button" data-v="reprise" aria-pressed="false">Reprise</button>
+            </div>
+          </div>
+          <div class="field"><label for="c-vehicule">Véhicule concerné</label><select id="c-vehicule"></select></div>
+          <div class="row2">
+            <div class="field"><label for="c-prenom">Prénom</label><input type="text" id="c-prenom" autocomplete="given-name"></div>
+            <div class="field"><label for="c-nom">Nom *</label><input type="text" id="c-nom" autocomplete="family-name" required></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label for="c-email">E-mail *</label><input type="email" id="c-email" autocomplete="email" required></div>
+            <div class="field"><label for="c-tel">Téléphone *</label><input type="tel" id="c-tel" autocomplete="tel" placeholder="06 12 34 56 78" required></div>
+          </div>
+          <div class="field" id="c-date-wrap"><label for="c-date">Date d'essai souhaitée</label><input type="date" id="c-date"></div>
+          <div class="field"><label for="c-msg">Message</label><textarea id="c-msg" placeholder="Créneau préféré, questions sur le véhicule, véhicule à reprendre (modèle, année, kilométrage)…"></textarea></div>
+          <label class="consent"><input type="checkbox" id="c-rgpd"> J'accepte que mes données soient utilisées pour traiter ma demande. Elles ne sont ni cédées ni revendues, et vous pouvez demander leur suppression à tout moment.</label>
+          <div class="err" id="c-err" hidden></div>
+          <button class="btn btn-primary" type="submit" id="c-submit">Envoyer ma demande</button>
+        </form>
+        <div class="ok-box" id="c-ok" hidden>
+          <h2>Demande enregistrée</h2>
+          <p id="c-ok-txt"></p>
+          <p class="demo-note" style="margin:0">Version de démonstration : le formulaire n'envoie encore rien. L'envoi par e-mail ou vers un logiciel de gestion sera branché ensuite.</p>
+          <p style="margin-bottom:0"><button type="button" class="link-btn" id="c-again">Faire une autre demande</button></p>
+        </div>
+      </div>
+      <div class="infos">
+        <div class="box">
+          <h2>Le garage</h2>
+          <p style="margin:0">12 avenue de la République<br>75011 Paris<br><span class="num">01 23 45 67 89</span><br>contact@vitrine-auto.example</p>
+        </div>
+        <div class="box">
+          <h2>Horaires</h2>
+          <table class="hours num">
+            <tr><td>Lundi à vendredi</td><td>9 h – 19 h</td></tr>
+            <tr><td>Samedi</td><td>9 h – 18 h</td></tr>
+            <tr><td>Dimanche</td><td>Fermé</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="demo-note">Maquette : nom, adresse, téléphone et véhicules sont des exemples à remplacer par ceux du garage.</div>
+    <div>Vitrine Auto · Prix TTC en euros, hors frais d'immatriculation (carte grise). · Mentions légales · Politique de confidentialité</div>
+  </div>
+</footer>
+
+<script>
+// ---------- Données d'exemple (à remplacer par le stock réel) ----------
+const VEHICULES = [
+  { id: 1,  marque: "Peugeot", modele: "208", version: "1.2 PureTech 100 Allure", etat: "occasion", annee: 2022, km: 28500, prix: 17490, energie: "Essence", boite: "Manuelle", cv: 5, critair: 1, places: 5, couleur: "#c8102e", forme: "citadine", portes: 5, garantie: 12 },
+  { id: 2,  marque: "Renault", modele: "Clio V", version: "E-Tech full hybrid 145 Techno", etat: "neuf", annee: 2026, km: 10, prix: 24990, energie: "Hybride", boite: "Automatique", cv: 4, critair: 1, places: 5, couleur: "#2f5d9e", forme: "citadine", portes: 5, garantie: 24 },
+  { id: 3,  marque: "Renault", modele: "Mégane E-Tech", version: "EV60 220 ch Techno", etat: "occasion", annee: 2023, km: 19800, prix: 26900, energie: "Électrique", boite: "Automatique", cv: 3, critair: 0, places: 5, couleur: "#6b7280", forme: "suv", portes: 5, garantie: 12 },
+  { id: 4,  marque: "Citroën", modele: "C3", version: "PureTech 83 Feel", etat: "occasion", annee: 2020, km: 61200, prix: 10990, energie: "Essence", boite: "Manuelle", cv: 4, critair: 1, places: 5, couleur: "#e7e2d8", forme: "citadine", portes: 5, garantie: 12 },
+  { id: 5,  marque: "Toyota", modele: "Yaris", version: "Hybride 116h Design", etat: "occasion", annee: 2021, km: 42300, prix: 16990, energie: "Hybride", boite: "Automatique", cv: 4, critair: 1, places: 5, couleur: "#1f2937", forme: "citadine", portes: 5, garantie: 12 },
+  { id: 6,  marque: "Dacia", modele: "Sandero", version: "TCe 90 Expression", etat: "neuf", annee: 2026, km: 0, prix: 15490, energie: "Essence", boite: "Manuelle", cv: 5, critair: 1, places: 5, couleur: "#a3a9b0", forme: "citadine", portes: 5, garantie: 36 },
+  { id: 7,  marque: "Volkswagen", modele: "Golf 8", version: "2.0 TDI 115 Life", etat: "occasion", annee: 2020, km: 98400, prix: 18490, energie: "Diesel", boite: "Manuelle", cv: 6, critair: 2, places: 5, couleur: "#f3f4f6", forme: "berline", portes: 5, garantie: 12 },
+  { id: 8,  marque: "Tesla", modele: "Model 3", version: "Propulsion", etat: "occasion", annee: 2022, km: 51000, prix: 27990, energie: "Électrique", boite: "Automatique", cv: 3, critair: 0, places: 5, couleur: "#7f1d1d", forme: "berline", portes: 4, garantie: 12 },
+  { id: 9,  marque: "Peugeot", modele: "3008", version: "Hybrid 136 e-DCS6 Allure", etat: "neuf", annee: 2026, km: 15, prix: 38990, energie: "Hybride", boite: "Automatique", cv: 7, critair: 1, places: 5, couleur: "#3f6b5a", forme: "suv", portes: 5, garantie: 24 },
+  { id: 10, marque: "Renault", modele: "Captur", version: "TCe 90 Evolution", etat: "occasion", annee: 2023, km: 14600, prix: 19990, energie: "Essence", boite: "Manuelle", cv: 5, critair: 1, places: 5, couleur: "#d97706", forme: "suv", portes: 5, garantie: 12 },
+  { id: 11, marque: "Kia", modele: "Niro", version: "EV 204 ch Active", etat: "neuf", annee: 2026, km: 0, prix: 41990, energie: "Électrique", boite: "Automatique", cv: 3, critair: 0, places: 5, couleur: "#e5e7eb", forme: "suv", portes: 5, garantie: 84 },
+  { id: 12, marque: "BMW", modele: "Série 1", version: "118d 150 M Sport", etat: "occasion", annee: 2019, km: 112000, prix: 19900, energie: "Diesel", boite: "Automatique", cv: 8, critair: 2, places: 5, couleur: "#1e3a8a", forme: "berline", portes: 5, garantie: 12 },
+  { id: 13, marque: "Fiat", modele: "500e", version: "42 kWh La Prima", etat: "occasion", annee: 2022, km: 23700, prix: 17900, energie: "Électrique", boite: "Automatique", cv: 3, critair: 0, places: 4, couleur: "#5eead4", forme: "citadine", portes: 3, garantie: 12 },
+  { id: 14, marque: "Skoda", modele: "Octavia Combi", version: "2.0 TDI 150 DSG Style", etat: "neuf", annee: 2026, km: 5, prix: 39490, energie: "Diesel", boite: "Automatique", cv: 8, critair: 2, places: 5, couleur: "#374151", forme: "break", portes: 5, garantie: 24 },
+];
+const EQUIP_BASE = {
+  citadine: ["Climatisation", "Régulateur de vitesse", "Écran tactile avec Apple CarPlay et Android Auto", "Radar de recul", "Bluetooth"],
+  berline:  ["Climatisation automatique bizone", "Régulateur adaptatif", "Navigation GPS", "Caméra de recul", "Sièges chauffants", "Jantes alliage 17\""],
+  suv:      ["Climatisation automatique", "Navigation GPS", "Caméra de recul", "Hayon électrique", "Aide au maintien dans la voie", "Jantes alliage 18\""],
+  break:    ["Climatisation automatique tri-zone", "Navigation GPS", "Barres de toit", "Caméra de recul", "Régulateur adaptatif", "Hayon électrique"],
+};
+const ENERGIES = ["Essence", "Diesel", "Hybride", "Électrique"];
+const CRITAIR_COL = { 0: "#1d9b4a", 1: "#7b3fa0", 2: "#e1a800", 3: "#e46a1b" };
+
+// ---------- Utilitaires ----------
+const eur = n => new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(n);
+const kmf = n => new Intl.NumberFormat("fr-FR").format(n) + " km";
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const titre = v => `${v.marque} ${v.modele}`;
+// Mensualité indicative : crédit amortissable 60 mois, TAEG fixe 5,9 %, sans apport
+function mensualite(prix, mois = 60, taeg = 0.059) { const r = Math.pow(1 + taeg, 1 / 12) - 1; return prix * r / (1 - Math.pow(1 + r, -mois)); }
+
+function carSvg(v) {
+  const c = v.couleur;
+  const shapes = {
+    citadine: "M30 120 L40 92 Q48 78 66 76 L96 60 Q112 50 140 50 L210 50 Q236 50 252 68 L272 86 Q300 90 306 104 L310 120 Z",
+    berline:  "M20 120 L26 98 Q34 86 56 84 L104 62 Q118 54 146 54 L208 54 Q228 54 244 66 L270 84 Q308 88 318 102 L320 120 Z",
+    suv:      "M22 122 L26 86 Q30 72 52 70 L88 48 Q100 40 124 40 L226 40 Q246 40 256 56 L272 78 Q304 82 312 98 L316 122 Z",
+    break:    "M20 120 L26 96 Q32 84 54 82 L100 60 Q114 52 142 52 L276 52 Q290 52 296 66 L304 86 Q316 92 318 104 L320 120 Z",
+  };
+  const win = {
+    citadine: "M100 66 Q114 58 138 58 L158 58 L158 82 L84 82 Z M166 58 L206 58 Q228 58 242 74 L248 82 L166 82 Z",
+    berline:  "M110 68 Q122 62 146 62 L168 62 L168 84 L90 84 Z M176 62 L206 62 Q224 62 238 76 L244 84 L176 84 Z",
+    suv:      "M96 54 Q106 48 126 48 L160 48 L160 76 L76 76 Z M168 48 L224 48 Q238 48 246 60 L256 76 L168 76 Z",
+    break:    "M106 66 Q118 60 144 60 L170 60 L170 82 L86 82 Z M178 60 L232 60 L232 82 L178 82 Z M240 60 L274 60 Q284 60 288 70 L292 82 L240 82 Z",
+  };
+  const f = v.forme;
+  return `<svg viewBox="0 0 340 150" role="img" aria-label="Illustration ${esc(titre(v))}">
+    <ellipse cx="170" cy="134" rx="150" ry="7" fill="#000" opacity=".12"/>
+    <path d="${shapes[f]}" fill="${c}" stroke="#0003" stroke-width="1.5"/>
+    <path d="${win[f]}" fill="#1b2431" opacity=".78"/>
+    <rect x="${f === "suv" ? 296 : 300}" y="${f === "suv" ? 92 : 96}" width="12" height="6" rx="2" fill="#fde68a"/>
+    <rect x="24" y="${f === "suv" ? 96 : 100}" width="9" height="6" rx="2" fill="#ef4444"/>
+    <g fill="#1a1a1a"><circle cx="86" cy="120" r="20"/><circle cx="${f === "citadine" ? 252 : 262}" cy="120" r="20"/></g>
+    <g fill="#c7ccd3"><circle cx="86" cy="120" r="9"/><circle cx="${f === "citadine" ? 252 : 262}" cy="120" r="9"/></g>
+  </svg>`;
+}
+
+function card(v) {
+  return `<a class="card" href="#vehicule-${v.id}">
+    <div class="pic">${carSvg(v)}<span class="badge ${v.etat === "neuf" ? "neuf" : "occ"}">${v.etat === "neuf" ? "Neuf" : "Occasion"}</span></div>
+    <div class="body">
+      <h3>${esc(titre(v))}</h3>
+      <div class="ver">${esc(v.version)}</div>
+      <div class="chips num"><span class="chip">${v.annee}</span><span class="chip">${kmf(v.km)}</span><span class="chip">${v.energie}</span><span class="chip">${v.boite}</span></div>
+      <div class="price num">${eur(v.prix)} <small>TTC</small></div>
+    </div>
+  </a>`;
+}
+
+// ---------- Filtres ----------
+const DEF = { etat: "tous", marque: "", prixMax: 50000, kmMax: 150000, energies: [...ENERGIES], tri: "recent" };
+let F = structuredClone(DEF);
+
+const marques = [...new Set(VEHICULES.map(v => v.marque))].sort((a, b) => a.localeCompare(b, "fr"));
+const optMarques = `<option value="">Toutes les marques</option>` + marques.map(m => `<option>${m}</option>`).join("");
+$("#q-marque").innerHTML = optMarques; $("#f-marque").innerHTML = optMarques;
+$("#q-energie").innerHTML = `<option value="">Toutes</option>` + ENERGIES.map(e => `<option>${e}</option>`).join("");
+$("#f-energie").innerHTML = ENERGIES.map((e, i) => `<label><input type="checkbox" id="f-en-${i}" value="${e}"> ${e}</label>`).join("");
+
+function setSeg(group, val) { group.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === val))); }
+function bindSeg(group, cb) { group.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; setSeg(group, b.dataset.v); cb(b.dataset.v); }); }
+
+function syncFilterUI() {
+  setSeg($("#f-etat"), F.etat);
+  $("#f-marque").value = F.marque;
+  $("#f-prix").value = F.prixMax; $("#f-prix-v").textContent = F.prixMax >= 50000 ? "Sans limite" : "Jusqu'à " + eur(F.prixMax);
+  $("#f-km").value = F.kmMax;   $("#f-km-v").textContent = F.kmMax >= 150000 ? "Sans limite" : "Jusqu'à " + kmf(F.kmMax);
+  $("#f-energie").querySelectorAll("input").forEach(i => i.checked = F.energies.includes(i.value));
+  $("#f-tri").value = F.tri;
+}
+function filtrer() {
+  let r = VEHICULES.filter(v =>
+    (F.etat === "tous" || v.etat === F.etat) &&
+    (!F.marque || v.marque === F.marque) &&
+    (F.prixMax >= 50000 || v.prix <= F.prixMax) &&
+    (F.kmMax >= 150000 || v.km <= F.kmMax) &&
+    F.energies.includes(v.energie));
+  const s = { recent: (a, b) => b.annee - a.annee || a.km - b.km, "prix-asc": (a, b) => a.prix - b.prix, "prix-desc": (a, b) => b.prix - a.prix, "km-asc": (a, b) => a.km - b.km };
+  return r.sort(s[F.tri]);
+}
+function renderCatalogue() {
+  syncFilterUI();
+  const r = filtrer();
+  $("#f-count").textContent = r.length + (r.length > 1 ? " véhicules disponibles" : " véhicule disponible");
+  $("#results").innerHTML = r.length ? r.map(card).join("") :
+    `<div class="empty">Aucun véhicule ne correspond à ces critères.<br><button type="button" class="link-btn" data-reset>Réinitialiser les filtres</button></div>`;
+}
+bindSeg($("#f-etat"), v => { F.etat = v; renderCatalogue(); });
+$("#f-marque").addEventListener("change", e => { F.marque = e.target.value; renderCatalogue(); });
+$("#f-prix").addEventListener("input", e => { F.prixMax = +e.target.value; renderCatalogue(); });
+$("#f-km").addEventListener("input", e => { F.kmMax = +e.target.value; renderCatalogue(); });
+$("#f-energie").addEventListener("change", () => { F.energies = [...$("#f-energie").querySelectorAll("input:checked")].map(i => i.value); renderCatalogue(); });
+$("#f-tri").addEventListener("change", e => { F.tri = e.target.value; renderCatalogue(); });
+const reset = () => { F = structuredClone(DEF); renderCatalogue(); };
+$("#f-reset").addEventListener("click", reset);
+$("#results").addEventListener("click", e => { if (e.target.closest("[data-reset]")) reset(); });
+
+// Recherche rapide (accueil)
+let qEtat = "tous";
+bindSeg($("#q-etat"), v => qEtat = v);
+$("#quick").addEventListener("submit", e => {
+  e.preventDefault();
+  const en = $("#q-energie").value, bud = $("#q-budget").value;
+  F = { ...structuredClone(DEF), etat: qEtat, marque: $("#q-marque").value, energies: en ? [en] : [...ENERGIES], prixMax: bud ? +bud : 50000 };
+  location.hash = "catalogue";
+});
+
+// Accueil : arrivages récents
+$("#featured").innerHTML = [...VEHICULES].sort((a, b) => b.annee - a.annee || b.id - a.id).slice(0, 4).map(card).join("");
+
+// ---------- Fiche véhicule ----------
+function renderFiche(id) {
+  const v = VEHICULES.find(x => x.id === id);
+  const el = $("#view-vehicule");
+  if (!v) { el.innerHTML = `<div class="wrap" style="padding-block:48px"><h1>Véhicule introuvable</h1><p>Il a peut-être déjà été vendu. <a href="#catalogue">Voir les véhicules disponibles</a></p></div>`; return; }
+  const m = mensualite(v.prix);
+  const equip = [...EQUIP_BASE[v.forme], ...(v.energie === "Électrique" ? ["Câble de recharge Type 2", "Pompe à chaleur"] : []), ...(v.boite === "Automatique" ? ["Boîte automatique"] : [])];
+  el.innerHTML = `<div class="wrap">
+    <div class="crumb"><a href="#catalogue">Nos véhicules</a> › ${esc(titre(v))}</div>
+    <div class="fiche">
+      <div style="min-width:0">
+        <div class="pic">${carSvg(v)}<span class="badge ${v.etat === "neuf" ? "neuf" : "occ"}">${v.etat === "neuf" ? "Neuf" : "Occasion"}</span></div>
+        <h2>Caractéristiques</h2>
+        <table class="specs num">
+          <tr><th>${v.etat === "neuf" ? "Millésime" : "Mise en circulation"}</th><td>${v.annee}</td></tr>
+          <tr><th>Kilométrage</th><td>${kmf(v.km)}</td></tr>
+          <tr><th>Énergie</th><td>${v.energie}</td></tr>
+          <tr><th>Boîte de vitesses</th><td>${v.boite}</td></tr>
+          <tr><th>Puissance fiscale</th><td>${v.cv} CV</td></tr>
+          <tr><th>Vignette Crit'Air</th><td><span class="critair" style="background:${CRITAIR_COL[v.critair]}">${v.critair === 0 ? "É" : v.critair}</span>${v.critair === 0 ? "Électrique (verte)" : "Crit'Air " + v.critair}</td></tr>
+          <tr><th>Portes / places</th><td>${v.portes} portes, ${v.places} places</td></tr>
+          <tr><th>Garantie</th><td>${v.garantie >= 24 ? (v.garantie / 12) + " ans constructeur" : v.garantie + " mois garage"}</td></tr>
+          ${v.etat === "occasion" ? `<tr><th>Historique</th><td>Carnet d'entretien à jour, rapport Histovec disponible</td></tr>` : ""}
+        </table>
+        <h2>Équipements principaux</h2>
+        <ul class="equip">${equip.map(e => `<li>${esc(e)}</li>`).join("")}</ul>
+      </div>
+      <aside class="buy">
+        <div>
+          <h1>${esc(titre(v))}</h1>
+          <div style="color:var(--muted)">${esc(v.version)}</div>
+        </div>
+        <div class="price num">${eur(v.prix)} <small>TTC</small></div>
+        <div class="mens num">À partir de <strong>${eur(Math.round(m))} / mois</strong> sur 60 mois, sans apport.
+          <span class="legal">Exemple indicatif, TAEG fixe 5,9 %, montant total dû ${eur(Math.round(m * 60))}. Sous réserve d'acceptation du dossier. Un crédit vous engage et doit être remboursé. Vérifiez vos capacités de remboursement avant de vous engager.</span>
+        </div>
+        <a class="btn btn-primary" href="#contact" data-demande="essai" data-id="${v.id}">Réserver un essai</a>
+        <a class="btn btn-ghost" href="#contact" data-demande="info" data-id="${v.id}">Poser une question</a>
+        <div style="font-size:.88rem;color:var(--muted)">Reprise possible de votre véhicule actuel. Prix hors frais de carte grise.</div>
+      </aside>
+    </div>
+  </div>`;
+}
+$("#view-vehicule").addEventListener("click", e => {
+  const a = e.target.closest("[data-demande]"); if (!a) return;
+  pendingContact = { type: a.dataset.demande, id: a.dataset.id };
+});
+
+// ---------- Contact ----------
+let pendingContact = null, cType = "essai";
+$("#c-vehicule").innerHTML = `<option value="">Aucun en particulier</option>` +
+  VEHICULES.map(v => `<option value="${v.id}">${esc(titre(v))}, ${v.etat === "neuf" ? "neuf" : v.annee} – ${eur(v.prix)}</option>`).join("");
+function setCType(t) { cType = t; setSeg($("#c-type"), t); $("#c-date-wrap").hidden = t !== "essai"; }
+bindSeg($("#c-type"), setCType);
+$("#contact-form").addEventListener("submit", e => {
+  e.preventDefault();
+  const nom = $("#c-nom").value.trim(), mail = $("#c-email").value.trim(), tel = $("#c-tel").value.replace(/[\s.\-]/g, "");
+  const errs = [];
+  if (!nom) errs.push("indiquez votre nom");
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) errs.push("indiquez une adresse e-mail valide");
+  if (!/^(\+33|0)[1-9]\d{8}$/.test(tel)) errs.push("indiquez un numéro de téléphone français (ex. 06 12 34 56 78)");
+  if (!$("#c-rgpd").checked) errs.push("cochez la case d'accord sur l'utilisation de vos données");
+  const err = $("#c-err");
+  if (errs.length) { err.textContent = "Pour envoyer la demande, " + errs.join(", ") + "."; err.hidden = false; return; }
+  err.hidden = true;
+  const v = VEHICULES.find(x => x.id === +$("#c-vehicule").value);
+  const quoi = { essai: "Demande d'essai", info: "Demande de renseignement", reprise: "Demande d'estimation de reprise" }[cType];
+  const d = $("#c-date").value ? " pour le " + new Date($("#c-date").value).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) : "";
+  $("#c-ok-txt").textContent = `${quoi}${v ? " – " + titre(v) : ""}${cType === "essai" ? d : ""}. Merci ${$("#c-prenom").value.trim() || nom}, un conseiller vous rappellera au ${$("#c-tel").value.trim()}.`;
+  $("#contact-form").hidden = true; $("#c-ok").hidden = false;
+});
+$("#c-again").addEventListener("click", () => { $("#contact-form").reset(); setCType("essai"); $("#contact-form").hidden = false; $("#c-ok").hidden = true; });
+
+// ---------- Routage par ancre (#accueil, #catalogue, #vehicule-3, #contact) ----------
+function route() {
+  const h = location.hash.slice(1) || "accueil";
+  let view = h, id = null;
+  const m = h.match(/^vehicule-(\d+)$/);
+  if (m) { view = "vehicule"; id = +m[1]; }
+  if (!document.getElementById("view-" + view)) view = "accueil";
+  document.querySelectorAll("[data-view]").forEach(s => s.hidden = s.id !== "view-" + view);
+  document.querySelectorAll("[data-nav]").forEach(a => a.toggleAttribute("aria-current", a.dataset.nav === view || (view === "vehicule" && a.dataset.nav === "catalogue")));
+  document.querySelectorAll("[data-nav][aria-current]").forEach(a => a.setAttribute("aria-current", "page"));
+  if (view === "catalogue") renderCatalogue();
+  if (view === "vehicule") renderFiche(id);
+  if (view === "contact" && pendingContact) {
+    $("#contact-form").hidden = false; $("#c-ok").hidden = true;
+    setCType(pendingContact.type); $("#c-vehicule").value = pendingContact.id; pendingContact = null;
+  }
+  window.scrollTo(0, 0);
+}
+setCType("essai");
+window.addEventListener("hashchange", route);
+route();
+</script>
+</body>
+</html>

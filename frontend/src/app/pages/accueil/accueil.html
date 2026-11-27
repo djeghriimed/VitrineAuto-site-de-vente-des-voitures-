@@ -1,0 +1,98 @@
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <h1>Votre prochaine voiture, neuve ou d'occasion</h1>
+      <p class="lead">Des véhicules révisés, garantis et prêts à rouler. Essai gratuit sur rendez-vous, reprise de votre ancienne voiture et financement sur place.</p>
+      <div class="stats num">
+        <a routerLink="/catalogue" [queryParams]="{ etat: 'neuf' }"><strong>{{ nbNeufs() }}</strong> neufs</a>
+        <a routerLink="/catalogue" [queryParams]="{ etat: 'occasion' }"><strong>{{ nbOcc() }}</strong> occasions</a>
+      </div>
+    </div>
+    <form class="quick" (ngSubmit)="rechercher()" autocomplete="off">
+      <h2>Trouver un véhicule</h2>
+      <div class="field">
+        <span class="lbl" id="q-etat">État</span>
+        <div class="seg" role="group" aria-labelledby="q-etat">
+          @for (e of ['tous', 'neuf', 'occasion']; track e) {
+            <button type="button" [attr.aria-pressed]="etat() === e" (click)="etat.set($any(e))">{{ e === 'tous' ? 'Tous' : e === 'neuf' ? 'Neuf' : 'Occasion' }}</button>
+          }
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="q-marque">Marque</label>
+          <select id="q-marque" name="marque" [(ngModel)]="marque">
+            <option value="">Toutes les marques</option>
+            @for (m of stock.marques(); track m) { <option [value]="m">{{ m }}</option> }
+          </select>
+        </div>
+        <div class="field">
+          <label for="q-energie">Énergie</label>
+          <select id="q-energie" name="energie" [(ngModel)]="energie">
+            <option value="">Toutes</option>
+            @for (e of stock.energies(); track e) { <option [value]="e">{{ e }}</option> }
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="q-budget">Budget maximum</label>
+        <select id="q-budget" name="budget" [(ngModel)]="budget">
+          <option value="">Sans limite</option>
+          @for (b of [15000, 20000, 30000, 40000]; track b) { <option [value]="b">{{ b.toLocaleString('fr-FR') }} €</option> }
+        </select>
+      </div>
+      <button class="btn btn-primary" type="submit">Voir les véhicules</button>
+    </form>
+  </div>
+</section>
+
+<section class="block">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Arrivages récents</h2>
+      <a class="btn btn-ghost" routerLink="/catalogue">Tout le catalogue</a>
+    </div>
+    @if (stock.chargement()) {
+      <div class="grid">@for (i of [1, 2, 3, 4]; track i) { <div class="skeleton"></div> }</div>
+    } @else {
+      <div class="grid">
+        @for (v of vedettes(); track v.id) { <app-vehicule-carte [vehicule]="v" /> }
+      </div>
+    }
+  </div>
+</section>
+
+<section class="block" style="padding-top: 0">
+  <div class="wrap atouts">
+    <div class="atout"><div class="k">12 mois</div><h3>Garantie minimum</h3><p>Chaque occasion est garantie au moins 12 mois, pièces et main-d'œuvre.</p></div>
+    <div class="atout"><div class="k">110 pts</div><h3>Contrôle avant vente</h3><p>Révision complète et contrôle technique de moins de 6 mois pour les véhicules de plus de 4 ans.</p></div>
+    <div class="atout"><div class="k">48 h</div><h3>Reprise estimée</h3><p>Nous estimons votre véhicule actuel sous 48 h et la reprise est déduite du prix.</p></div>
+    <div class="atout"><div class="k">LOA · Crédit</div><h3>Financement</h3><p>Crédit classique ou location avec option d'achat, étudiés sur place avec vous.</p></div>
+  </div>
+</section>
+
+@if (logos().length) {
+  <section class="block marques" aria-labelledby="t-marques">
+    <div class="wrap">
+      <h2 id="t-marques" class="visually-hidden">Marques en stock</h2>
+      <ul>
+        @for (l of logos(); track l.k) {
+          <li><a [routerLink]="['/catalogue']" [queryParams]="{ marque: l.m }" [title]="l.m">
+            <img [src]="'logos/' + l.k + '.svg'" [alt]="l.m" width="40" height="40" /></a></li>
+        }
+      </ul>
+    </div>
+  </section>
+}
+
+<section class="block" style="padding-top: 0">
+  <div class="wrap">
+    <div class="cta">
+      <div>
+        <h2>Vous voulez changer de voiture ?</h2>
+        <p>Faites estimer la vôtre gratuitement, la reprise est déduite du prix de la suivante.</p>
+      </div>
+      <a class="btn btn-primary" routerLink="/contact" [queryParams]="{ type: 'reprise' }">Estimer ma voiture</a>
+    </div>
+  </div>
+</section>

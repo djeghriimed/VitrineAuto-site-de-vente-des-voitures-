@@ -1,0 +1,129 @@
+<div class="head">
+  <div>
+    <a routerLink="/admin/vehicules" class="muted">‹ Véhicules</a>
+    <h1 class="page-title">{{ vehicule() ? 'Modifier ' + titre(vehicule()!) : 'Nouveau véhicule' }}</h1>
+  </div>
+  @if (vehicule(); as v) { <a class="btn btn-ghost btn-sm" [routerLink]="['/vehicule', v.id]" target="_blank">Voir l'annonce</a> }
+</div>
+
+<form [formGroup]="form" (ngSubmit)="enregistrer()" novalidate>
+  <div class="cols">
+    <div>
+      @if (!modeDemo()) {
+        <div class="box">
+          <h2>Pré-remplir avec le n° VIN</h2>
+          <div class="vin">
+            <div class="field"><label for="v-vin">Numéro VIN (case E de la carte grise)</label><input id="v-vin" type="text" formControlName="vin" maxlength="17" autocomplete="off" style="text-transform: uppercase" /></div>
+            <button type="button" class="btn btn-ghost" (click)="decoderVin()">Décoder</button>
+          </div>
+          @if (vinInfo()) { <p class="hint" aria-live="polite">{{ vinInfo() }}</p> }
+        </div>
+      }
+
+      <div class="box">
+        <h2>Identification</h2>
+        <div class="row3">
+          <div class="field"><label for="v-etat">État *</label>
+            <select id="v-etat" formControlName="etat"><option value="occasion">Occasion</option><option value="neuf">Neuf</option></select></div>
+          <div class="field"><label for="v-statut">Statut</label>
+            <select id="v-statut" formControlName="statut">
+              @for (s of ref().statuts; track s) { <option [value]="s">{{ s === 'reserve' ? 'Réservé' : s.charAt(0).toUpperCase() + s.slice(1) }}</option> }
+            </select></div>
+          <div class="field"><label for="v-forme">Carrosserie</label>
+            <select id="v-forme" formControlName="forme">@for (f of ref().formes; track f) { <option [value]="f">{{ libForme(f) }}</option> }</select></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="v-marque">Marque *</label>
+            <input id="v-marque" type="text" formControlName="marque" (blur)="chercherModeles()" />
+            @if (invalide('marque')) { <span class="err">Obligatoire.</span> }</div>
+          <div class="field"><label for="v-modele">Modèle *</label>
+            <input id="v-modele" type="text" formControlName="modele" list="modeles-connus" />
+            <datalist id="modeles-connus">@for (m of modelesConnus(); track m) { <option [value]="m"></option> }</datalist>
+            @if (invalide('modele')) { <span class="err">Obligatoire.</span> }</div>
+        </div>
+        <div class="field"><label for="v-version">Version / finition</label><input id="v-version" type="text" formControlName="version" placeholder="1.2 PureTech 100 Allure" /></div>
+      </div>
+
+      <div class="box">
+        <h2>Prix et caractéristiques</h2>
+        <div class="row3">
+          <div class="field"><label for="v-prix">Prix TTC (€) *</label><input id="v-prix" type="number" min="0" step="10" formControlName="prix" />
+            @if (invalide('prix')) { <span class="err">Prix requis.</span> }</div>
+          <div class="field"><label for="v-annee">Année *</label><input id="v-annee" type="number" formControlName="annee" />
+            @if (invalide('annee')) { <span class="err">Année invalide.</span> }</div>
+          <div class="field"><label for="v-km">Kilométrage *</label><input id="v-km" type="number" min="0" step="100" formControlName="km" /></div>
+        </div>
+        <div class="row3">
+          <div class="field"><label for="v-energie">Énergie *</label>
+            <select id="v-energie" formControlName="energie">@for (e of ref().energies; track e) { <option [value]="e">{{ e }}</option> }</select></div>
+          <div class="field"><label for="v-boite">Boîte *</label>
+            <select id="v-boite" formControlName="boite">@for (b of ref().boites; track b) { <option [value]="b">{{ b }}</option> }</select></div>
+          <div class="field"><label for="v-critair">Crit'Air</label>
+            <select id="v-critair" formControlName="critair">
+              <option value="">Non classé</option><option value="0">Électrique (verte)</option>
+              @for (n of [1, 2, 3, 4, 5]; track n) { <option [value]="'' + n">Crit'Air {{ n }}</option> }
+            </select></div>
+        </div>
+        <div class="row3">
+          <div class="field"><label for="v-ch">Puissance (ch)</label><input id="v-ch" type="number" min="0" formControlName="puissance_ch" /></div>
+          <div class="field"><label for="v-cv">Puissance fiscale (CV)</label><input id="v-cv" type="number" min="0" formControlName="cv" /></div>
+          <div class="field"><label for="v-garantie">Garantie (mois)</label><input id="v-garantie" type="number" min="0" formControlName="garantie" /></div>
+        </div>
+        <div class="row3">
+          <div class="field"><label for="v-portes">Portes</label><input id="v-portes" type="number" min="1" max="6" formControlName="portes" /></div>
+          <div class="field"><label for="v-places">Places</label><input id="v-places" type="number" min="1" max="9" formControlName="places" /></div>
+          <div class="field"><label for="v-couleur">Couleur</label><input id="v-couleur" type="text" formControlName="couleur" placeholder="Gris Artense" /></div>
+        </div>
+      </div>
+
+      <div class="box">
+        <h2>Texte de l'annonce</h2>
+        <div class="field"><label for="v-desc">Description</label><textarea id="v-desc" formControlName="description" rows="5"></textarea></div>
+        <div class="field"><label for="v-equip">Équipements (un par ligne)</label><textarea id="v-equip" formControlName="equipements" rows="6" placeholder="Caméra de recul&#10;Apple CarPlay"></textarea></div>
+        <label class="checkline"><input type="checkbox" formControlName="mis_en_avant" /> Mettre en avant sur la page d'accueil</label>
+      </div>
+    </div>
+
+    <div>
+      <div class="box">
+        <h2>Photos</h2>
+        @if (vehicule(); as v) {
+          @if (v.photos.length) {
+            <div class="photos">
+              @for (p of v.photos; track $index) {
+                <div class="photo">
+                  <img [src]="p" [alt]="'Photo ' + ($index + 1)" />
+                  @if ($index === 0) { <span class="une">Principale</span> }
+                  <button type="button" (click)="retirerPhoto($index)" [attr.aria-label]="'Retirer la photo ' + ($index + 1)">✕</button>
+                </div>
+              }
+            </div>
+          } @else {
+            <p class="hint">Aucune photo : une illustration est affichée à la place.</p>
+          }
+          <label class="drop" [class.over]="survol()"
+            (dragover)="$event.preventDefault(); survol.set(true)" (dragleave)="survol.set(false)"
+            (drop)="$event.preventDefault(); survol.set(false); envoyerPhotos($event.dataTransfer?.files ?? null)">
+            <input type="file" accept="image/jpeg,image/png,image/webp" multiple (change)="envoyerPhotos($any($event.target).files); $any($event.target).value = ''" />
+            <strong>Ajouter des photos</strong><br /><span class="hint">Glissez-déposez ou cliquez · JPEG, PNG, WebP · 8 Mo max</span>
+          </label>
+          <div class="url">
+            <input #url type="text" placeholder="…ou adresse d'une image (https://…)" aria-label="Adresse d'une image" />
+            <button type="button" class="btn btn-ghost btn-sm" (click)="ajouterUrl(url)">Ajouter</button>
+          </div>
+          <p class="hint">Conseil : photos au format paysage 4:3, la première est la photo principale.</p>
+        } @else {
+          <p class="hint">Enregistrez d'abord l'annonce, puis ajoutez les photos.</p>
+        }
+      </div>
+    </div>
+  </div>
+
+  @if (message(); as m) { <div class="alert" [class.alert-ok]="m.ok" [class.alert-err]="!m.ok" role="status" style="margin-top: 16px">{{ m.texte }}</div> }
+
+  <div class="actions">
+    <button type="submit" class="btn btn-primary" [disabled]="occupe()">{{ occupe() ? 'Enregistrement…' : vehicule() ? 'Enregistrer' : "Créer l'annonce" }}</button>
+    <a class="btn btn-ghost" routerLink="/admin/vehicules">Annuler</a>
+    @if (vehicule()) { <button type="button" class="btn btn-danger" (click)="supprimer()" style="margin-left: auto">Supprimer</button> }
+  </div>
+</form>

@@ -1,0 +1,110 @@
+<div class="wrap contact">
+  <div>
+    <h1 class="page-title">Contact et demande d'essai</h1>
+    <p class="muted intro">Un conseiller vous rappelle sous 24 h ouvrées pour confirmer votre rendez-vous.</p>
+
+    @if (envoi() === 'ok') {
+      <div class="ok-box" role="status">
+        <h2>Demande envoyée</h2>
+        <p>{{ recap() }}</p>
+        @if (stock.modeDemo()) {
+          <p class="demo-note">Mode démonstration : l'API n'est pas branchée, la demande est gardée dans ce navigateur seulement.</p>
+        }
+        <p class="links">
+          <button type="button" class="link-btn" (click)="nouvelle()">Faire une autre demande</button>
+          @if (auth.estConnecte()) { · <a routerLink="/compte">Voir mes demandes</a> }
+        </p>
+      </div>
+    } @else {
+      <form class="f" [formGroup]="form" (ngSubmit)="envoyer()" novalidate>
+        <div class="field">
+          <span class="lbl" id="l-type">Votre demande</span>
+          <div class="seg types" role="group" aria-labelledby="l-type">
+            @for (t of types; track t.k) {
+              <button type="button" [attr.aria-pressed]="typeCourant() === t.k" (click)="choisirType(t.k)">{{ t.l }}</button>
+            }
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="c-vehicule">Véhicule concerné</label>
+          <select id="c-vehicule" formControlName="vehicule_id">
+            <option value="">Aucun en particulier</option>
+            @for (v of disponibles(); track v.id) {
+              <option [value]="'' + v.id">{{ titre(v) }}, {{ v.etat === 'neuf' ? 'neuf' : v.annee }} – {{ v.prix | eur }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="row2">
+          <div class="field"><label for="c-prenom">Prénom</label><input type="text" id="c-prenom" formControlName="prenom" autocomplete="given-name" /></div>
+          <div class="field">
+            <label for="c-nom">Nom *</label>
+            <input type="text" id="c-nom" formControlName="nom" autocomplete="family-name" [attr.aria-invalid]="invalide('nom')" aria-describedby="e-nom" />
+            @if (invalide('nom')) { <span class="err" id="e-nom">Indiquez votre nom.</span> }
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label for="c-email">E-mail *</label>
+            <input type="email" id="c-email" formControlName="email" autocomplete="email" [attr.aria-invalid]="invalide('email')" aria-describedby="e-email" />
+            @if (invalide('email')) { <span class="err" id="e-email">Indiquez une adresse e-mail valide.</span> }
+          </div>
+          <div class="field">
+            <label for="c-tel">Téléphone *</label>
+            <input type="tel" id="c-tel" formControlName="telephone" autocomplete="tel" placeholder="06 12 34 56 78" [attr.aria-invalid]="invalide('telephone')" aria-describedby="e-tel" />
+            @if (invalide('telephone')) { <span class="err" id="e-tel">Numéro français attendu, par exemple 06 12 34 56 78.</span> }
+          </div>
+        </div>
+
+        @if (typeCourant() === 'essai') {
+          <div class="field">
+            <label for="c-date">Date d'essai souhaitée *</label>
+            <input type="date" id="c-date" formControlName="date_essai" [min]="demain" [attr.aria-invalid]="invalide('date_essai')" />
+            @if (invalide('date_essai')) { <span class="err">Choisissez une date (un conseiller la confirmera).</span> }
+          </div>
+        }
+
+        <div class="field">
+          <label for="c-msg">Message</label>
+          <textarea id="c-msg" formControlName="message"
+            [placeholder]="typeCourant() === 'reprise' ? 'Votre véhicule à reprendre : marque, modèle, année, kilométrage, état…' : 'Créneau préféré, questions sur le véhicule…'"></textarea>
+        </div>
+
+        <label class="consent">
+          <input type="checkbox" formControlName="consentement" />
+          <span>J'accepte que mes données soient utilisées pour traiter ma demande. Elles ne sont ni cédées ni revendues, et je peux demander leur suppression à tout moment. *</span>
+        </label>
+        @if (invalide('consentement')) { <span class="err">Cochez la case pour que nous puissions vous recontacter.</span> }
+
+        @if (erreur()) { <div class="alert alert-err" role="alert">{{ erreur() }}</div> }
+
+        <button class="btn btn-primary" type="submit" [disabled]="envoi() === 'envoi'">
+          {{ envoi() === 'envoi' ? 'Envoi en cours…' : 'Envoyer ma demande' }}
+        </button>
+      </form>
+    }
+  </div>
+
+  <div class="infos">
+    <div class="box">
+      <h2>Le garage</h2>
+      <p>@for (l of site.adresse; track l) {{{ l }}<br />}
+        <a class="num" [href]="'tel:' + site.telephoneLien">{{ site.telephone }}</a><br />
+        <a [href]="'mailto:' + site.email">{{ site.email }}</a></p>
+    </div>
+    <div class="box">
+      <h2>Horaires</h2>
+      <table class="hours num">
+        @for (h of site.horaires; track h[0]) { <tr><td>{{ h[0] }}</td><td>{{ h[1] }}</td></tr> }
+      </table>
+    </div>
+    @if (!auth.estConnecte()) {
+      <div class="box">
+        <h2>Espace client</h2>
+        <p class="muted">Créez un compte pour suivre vos demandes et garder vos véhicules favoris.</p>
+        <a class="btn btn-ghost btn-sm" routerLink="/compte/connexion">Se connecter ou créer un compte</a>
+      </div>
+    }
+  </div>
+</div>

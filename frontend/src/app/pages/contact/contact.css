@@ -1,0 +1,16 @@
+.contact { display: grid; grid-template-columns: 1.3fr 1fr; gap: 32px; padding-block: 32px 56px; align-items: start; }
+.intro { margin: 8px 0 20px; }
+form.f { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 24px; display: grid; gap: 16px; }
+.types { grid-auto-flow: row; grid-template-columns: repeat(4, 1fr); }
+.ok-box { border: 2px solid var(--ok); border-radius: var(--r); padding: 20px; background: var(--surface); }
+.ok-box h2 { color: var(--ok); font-size: 1.6rem; margin-bottom: 8px; }
+.links { margin: 0; }
+.infos { display: grid; gap: 20px; }
+.infos h2 { font-size: 1.3rem; text-transform: uppercase; margin-bottom: 8px; }
+.infos p { margin: 0; }
+.infos .muted { margin-bottom: 12px; }
+.hours { width: 100%; border-collapse: collapse; }
+.hours td { padding: 4px 0; }
+.hours td:last-child { text-align: right; }
+@media (max-width: 900px) { .contact { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .types { grid-template-columns: 1fr 1fr; } .types button:nth-child(3) { border-left: 0; } .types button:nth-child(n+3) { border-top: 1px solid var(--line); } }
